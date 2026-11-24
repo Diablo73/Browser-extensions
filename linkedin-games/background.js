@@ -1,68 +1,67 @@
+console.log("🔥 BACKGROUND.JS LOADED");
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg.type === "FETCH_PINPOINT") {
-        fetch("https://www.wordhint.net/linkedin-pinpoint/answers/")
-            .then(res => res.text())
-            .then(html => {
-                const match = html.match(
-    /<span[^>]*class="[^"]*\bpinpoint-answer-text\b[^"]*"[^>]*>([^<]+)<\/span>/
+	console.log("📩 MESSAGE RECEIVED:", msg);
+	if (msg.type === "FETCH_PINPOINT") {
+		// https://word.tips/linkedin-pinpoint-todays-hints-answers/
+		fetch("https://www.wordhint.net/linkedin-pinpoint/answers/")
+			.then(res => res.text())
+			.then(html => {
+				const match = html.match(
+	/<span[^>]*class="[^"]*\bpinpoint-answer-text\b[^"]*"[^>]*>([^<]+)<\/span>/
 );
 
-                const answer = match
-                    ? match[1].trim()
-                    : "Answer not found";
+				const answer = match
+					? match[1].trim()
+					: "Answer not found";
 
-                sendResponse({ answer });
-            })
-            .catch(err => {
-                sendResponse({ answer: "Error: " + err.message });
-            });
+				sendResponse({ answer });
+			})
+			.catch(err => {
+				sendResponse({ answer: "Error: " + err.message });
+			});
 
-        return true;
-    }
-});
+		return true;
+	} else if (msg.type === "FETCH_CROSSCLIMB") {
+		fetch("https://www.wordhint.net/linkedin-crossclimb/answers/")
+			.then(res => res.text())
+			.then(html => {
+				const result = [];
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-    if (msg.type === "FETCH_CROSSCLIMB") {
-        fetch("https://www.crossclimbtoday.com/")
-            .then(res => res.text())
-            .then(html => {
+				const marker = 'window.__reactRouterContext.streamController.enqueue("';
+				const start = html.indexOf(marker);
+				const end = html.indexOf('");</script>', start);
+				
+				if (start !== -1 && end !== -1) {
+					const raw = html.slice(start + marker.length, end);
+					try {
+						const decoded = JSON.parse('"' + raw + '"');
+						const pattern = /([^"]+)\\u0000([A-Z]{4,5})/g;
+						const matches = [...decoded.matchAll(pattern)];
+						console.log("Description-answer matches:", matches.length);
+						console.log("All matches:", matches);
+						
+						matches.forEach(match => {
+							const desc = match[1].trim();
+							const ans = match[2].trim();
+							result.push({ ans, desc });
+						});
+					} catch (err) {
+						console.error("Payload JSON parsing failed:", err);
+					}
+				} else {
+					console.error("Could not locate payload boundaries.");
+					console.log("Start marker found:", start !== -1);
+					console.log("End marker found:", end !== -1);
+				}
+				
+				console.log("Final Crossclimb data:", result);
+				sendResponse({ data: result });
+			})
+			.catch(err => {
+				sendResponse({ data: [], error: err.message });
+			});
 
-                const blocks = html.split('<div class="flex items-center justify-between gap-3">');
-
-                const result = [];
-
-                for (let i = 1; i < blocks.length && result.length < 7; i++) {
-                    const block = blocks[i];
-
-                    // extract answer
-                    const ansMatch = block.match(/text-2xl[^>]*>(.*?)<\/span>/);
-                    const ans = ansMatch ? ansMatch[1].trim() : "";
-
-                    // extract desc
-                    const descMatch = block.match(/text-sm[^>]*>(.*?)<\/span>/);
-                    let desc = descMatch ? descMatch[1] : "";
-
-                    // 🔥 CLEANING
-                    desc = desc
-                        .replace(/<!--.*?-->/g, "")     // remove HTML comments
-                        .replace(/&quot;/g, '"')        // decode quotes
-                        .replace(/&#39;/g, "'")
-                        .replace(/^“|”$/g, "")         // remove fancy quotes
-                        .trim();
-
-                    result.push({ ans, desc });
-                }
-
-                // enforce empty desc for 1st & last
-                if (result.length >= 1) result[0].desc = "";
-                if (result.length >= 7) result[6].desc = "";
-
-                sendResponse({ data: result });
-            })
-            .catch(err => {
-                sendResponse({ data: [], error: err.message });
-            });
-
-        return true;
-    }
+		return true;
+	}
 });
