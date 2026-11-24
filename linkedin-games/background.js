@@ -1,11 +1,11 @@
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === "FETCH_PINPOINT") {
-        fetch("https://fuedle.com/pinpoint-today.html")
+        fetch("https://www.wordhint.net/linkedin-pinpoint/answers/")
             .then(res => res.text())
             .then(html => {
                 const match = html.match(
-                    /<div class="answer">([^<]+)<\/div>/
-                );
+    /<span[^>]*class="[^"]*\bpinpoint-answer-text\b[^"]*"[^>]*>([^<]+)<\/span>/
+);
 
                 const answer = match
                     ? match[1].trim()

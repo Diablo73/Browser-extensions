@@ -27,7 +27,7 @@ function solvePinpoint() {
 
     chrome.runtime.sendMessage({ type: "FETCH_PINPOINT" }, async (res) => {
         const answer = res.answer;
-        console.log("Pinpoint Answer:", answer);
+        console.log("Pinpoint Answer : " + answer);
 
         await fillAnswer(answer);
     });
