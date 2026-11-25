@@ -7,9 +7,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 		fetch("https://www.wordhint.net/linkedin-pinpoint/answers/")
 			.then(res => res.text())
 			.then(html => {
-				const match = html.match(
-	/<span[^>]*class="[^"]*\bpinpoint-answer-text\b[^"]*"[^>]*>([^<]+)<\/span>/
-);
+				const match = html.match(/<span[^>]*class="[^"]*\bpinpoint-answer-text\b[^"]*"[^>]*>([^<]+)<\/span>/);
 
 				const answer = match
 					? match[1].trim()
@@ -44,8 +42,26 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 						matches.forEach(match => {
 							const desc = match[1].trim();
 							const ans = match[2].trim();
-							result.push({ ans, desc });
+							result.push({ ans, desc, checked: false });
 						});
+
+						// const extraPattern = /and the top and bottom answers are[\s\S]*?\\u0000([A-Z]+)[\s\S]*?\\u0000([A-Z]+)/i;
+						const extraPattern = /and the top and bottom answers are ([\s\S]{0,30})/i;
+						const extraMatch = html.match(extraPattern);
+
+						console.log("Top/bottom pattern match:", extraMatch);
+
+						if (extraMatch) {
+							const topAnswer = extraMatch[1].split(" ")[0];
+							const bottomAnswer = extraMatch[1].split(" ")[2];
+							console.log("Top answer : ", topAnswer);
+							console.log("Bottom answer : ", bottomAnswer);
+
+							result.unshift({ ans: topAnswer, desc: "Top +", checked: false });
+							result.push({ ans: bottomAnswer, desc: "+ Bottom", checked: false });
+						} else {
+							console.log("❌ Top/bottom answers not found");
+						}
 					} catch (err) {
 						console.error("Payload JSON parsing failed:", err);
 					}

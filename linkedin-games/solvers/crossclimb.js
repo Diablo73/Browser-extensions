@@ -24,6 +24,7 @@ function injectButton() {
 
     btn.onclick = main;
     document.body.appendChild(btn);
+    main();
 }
 
 //////////////////////////////////////////////////////////
@@ -35,8 +36,6 @@ async function main() {
     if (!data) return;
 
     const currentOrder = await solveGrid(data);
-
-    await reorderRows(data, currentOrder);
 }
 
 //////////////////////////////////////////////////////////
@@ -47,12 +46,12 @@ function fetchData() {
     return new Promise(resolve => {
         chrome.runtime.sendMessage({ type: "FETCH_CROSSCLIMB" }, (res) => {
             if (!res || res.error) {
-                console.log("❌ No data");
+                console.log("❌ No data : " + JSON.stringify(res));
                 resolve(null);
                 return;
             }
 
-            console.log("📦 Data:", res.data);
+            console.log("📦 Data2 : " + JSON.stringify(res));
             resolve(res.data);
         });
     });
@@ -65,22 +64,24 @@ function fetchData() {
 async function solveGrid(data) {
     const solvedOrder = [];
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
         const clueEl = document.querySelector(".crossclimb__clue");
         let clue = clueEl ? clueEl.innerText : "";
 
         clue = normalize(clue);
 
         const match = data.find(item =>
-            normalize(item.desc) === clue
-        ) || data.find(item =>
-            normalize(item.desc).includes(clue) ||
-            clue.includes(normalize(item.desc))
+            (normalize(item.desc) === clue 
+                || normalize(item.desc).includes(clue) 
+                || clue.includes(normalize(item.desc))
+            ) && !item.checked
         );
 
         if (!match) {
             console.log("❌ No match");
             return [];
+        } else {
+            match.checked = true;
         }
 
         console.log(`✅ Step ${i + 1}:`, match.ans);
@@ -90,6 +91,10 @@ async function solveGrid(data) {
         await typeIntoGrid(match.ans);
 
         await new Promise(r => setTimeout(r, 800));
+
+        if (i === 4) {
+            await sleep(5000);
+        }
     }
 
     console.log("📊 Solved order:", solvedOrder);
@@ -142,74 +147,6 @@ function typeIntoGrid(answer) {
 }
 
 //////////////////////////////////////////////////////////
-// 🖱️ DRAG (STRONG POINTER VERSION)
-//////////////////////////////////////////////////////////
-
-async function dragElement(sourceEl, stepsUp) {
-    sourceEl.focus();
-
-    // 🟢 Pick up item (Space)
-    sourceEl.dispatchEvent(new KeyboardEvent("keydown", {
-        key: " ",
-        code: "Space",
-        bubbles: true
-    }));
-
-    await new Promise(r => setTimeout(r, 200));
-
-    // 🔼 Move up multiple times
-    for (let i = 0; i < stepsUp; i++) {
-        sourceEl.dispatchEvent(new KeyboardEvent("keydown", {
-            key: "ArrowUp",
-            code: "ArrowUp",
-            bubbles: true
-        }));
-
-        await new Promise(r => setTimeout(r, 150));
-    }
-
-    // 🔵 Drop item (Space)
-    sourceEl.dispatchEvent(new KeyboardEvent("keydown", {
-        key: " ",
-        code: "Space",
-        bubbles: true
-    }));
-}
-
-//////////////////////////////////////////////////////////
-// 🔥 REORDER (BOTTOM → TOP)
-//////////////////////////////////////////////////////////
-
-async function reorderRows(data, currentOrder) {
-    console.log("🔄 Reordering (keyboard)");
-
-    const targetOrder = data.slice(1, 6).map(x => x.ans.toUpperCase().trim());
-    const handles = Array.from(
-        document.querySelectorAll(".crossclimb__guess-dragger__left")
-    );
-
-    for (let i = targetOrder.length - 1; i >= 0; i--) {
-
-        const word = targetOrder[i];
-        const index = currentOrder.indexOf(word);
-
-        if (index === -1 || index === 0) continue;
-
-        console.log(`⬆️ Moving ${word} up ${index} steps`);
-
-        await dragElement(handles[index], index);
-
-        // update state
-        const [moved] = currentOrder.splice(index, 1);
-        currentOrder.unshift(moved);
-
-        await new Promise(r => setTimeout(r, 500));
-    }
-
-    console.log("✅ Done");
-}
-
-//////////////////////////////////////////////////////////
 // 🧹 NORMALIZE
 //////////////////////////////////////////////////////////
 
@@ -223,5 +160,7 @@ function normalize(str) {
 }
 
 //////////////////////////////////////////////////////////
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 setInterval(injectButton, 2000);
