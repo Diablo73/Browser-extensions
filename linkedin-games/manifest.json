@@ -4,7 +4,8 @@
 	"version": "1.0",
 	"description": "Solve LinkedIn Games",
 	"host_permissions": [
-		"https://www.wordhint.net/*"
+		"https://www.wordhint.net/*",
+		"https://wordanswer.today/*"
 	],
 	"background": {
 		"service_worker": "background.js"
@@ -17,6 +18,10 @@
 		{
 			"matches": ["https://www.linkedin.com/games/mini-sudoku/*"],
 			"js": ["solvers/mini_sudoku.js"]
+		},
+		{
+			"matches": ["https://www.linkedin.com/games/patches/*"],
+			"js": ["solvers/patches.js"]
 		},
 		{
 			"matches": ["https://www.linkedin.com/games/pinpoint/*"],
@@ -33,6 +38,10 @@
 		{
 			"matches": ["https://www.linkedin.com/games/tango/*"],
 			"js": ["solvers/tango.js"]
+		},
+		{
+			"matches": ["https://www.linkedin.com/games/wend/*"],
+			"js": ["solvers/wend.js"]
 		},
 		{
 			"matches": ["https://www.linkedin.com/games/zip/*"],

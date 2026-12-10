@@ -20,7 +20,15 @@ function injectTangoButton() {
 
     button.onclick = solveTango;
     document.body.appendChild(button);
-    solveTango();
+	main();
+}
+
+async function main() {
+	await solveTango();
+
+	setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/zip/";
+    }, 5000);
 }
 
 async function waitForGrid() {

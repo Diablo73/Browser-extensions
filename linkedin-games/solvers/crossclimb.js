@@ -36,6 +36,10 @@ async function main() {
     if (!data) return;
 
     const currentOrder = await solveGrid(data);
+
+    setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/mini-sudoku/";
+    }, 5000);
 }
 
 //////////////////////////////////////////////////////////
@@ -51,7 +55,7 @@ function fetchData() {
                 return;
             }
 
-            console.log("📦 Data2 : " + JSON.stringify(res));
+            console.log("📦 Data : " + JSON.stringify(res, null, '\t'));
             resolve(res.data);
         });
     });
@@ -64,7 +68,7 @@ function fetchData() {
 async function solveGrid(data) {
     const solvedOrder = [];
 
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < data.length; i++) {
         const clueEl = document.querySelector(".crossclimb__clue");
         let clue = clueEl ? clueEl.innerText : "";
 
@@ -92,8 +96,8 @@ async function solveGrid(data) {
 
         await new Promise(r => setTimeout(r, 800));
 
-        if (i === 4) {
-            await sleep(5000);
+        if (i === data.length - 3) {
+            await sleep(3000);
         }
     }
 

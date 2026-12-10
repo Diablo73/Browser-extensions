@@ -20,7 +20,15 @@ function injectQueensButton() {
 
     button.onclick = solveQueens;
     document.body.appendChild(button);
-    solveQueens();
+	main();
+}
+
+async function main() {
+	await solveQueens();
+
+	setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/sumbreak/";
+    }, 5000);
 }
 
 async function waitForGrid() {
@@ -182,15 +190,15 @@ async function solveQueens() {
     }
 
     // ❌ optional: fill X everywhere else
-    for (let i = 0; i < grid.length; i++) {
-        const cell = cells[i];
-        const current = getCellValue(cell);
+    // for (let i = 0; i < grid.length; i++) {
+    //     const cell = cells[i];
+    //     const current = getCellValue(cell);
 
-        if (grid[i] !== 2 && current === 0) {
-            await fillCell(cell, 1);
-            await sleep(20);
-        }
-    }
+    //     if (grid[i] !== 2 && current === 0) {
+    //         await fillCell(cell, 1);
+    //         await sleep(20);
+    //     }
+    // }
 
     console.log("🎉 Queens Solved!");
 }

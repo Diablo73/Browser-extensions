@@ -17,9 +17,16 @@ function injectButton() {
     button.style.cursor = "pointer";
 
     button.onclick = solvePinpoint;
-
     document.body.appendChild(button);
-    solvePinpoint();
+	main();
+}
+
+async function main() {
+	await solvePinpoint();
+
+	setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/queens/";
+    }, 5000);
 }
 
 function solvePinpoint() {

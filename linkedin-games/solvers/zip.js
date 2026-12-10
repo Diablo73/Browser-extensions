@@ -18,7 +18,15 @@ function injectButton() {
 
     button.onclick = solveZip;
     document.body.appendChild(button);
-    solveZip();
+	main();
+}
+
+async function main() {
+	await solveZip();
+
+	// setTimeout(() => {
+    //     window.location.href = "https://www.linkedin.com/games/mini-sudoku/";
+    // }, 5000);
 }
 
 async function solveZip() {

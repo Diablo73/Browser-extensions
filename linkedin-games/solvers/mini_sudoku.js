@@ -19,7 +19,15 @@ function injectButton() {
 	button.onclick = solveSudoku;
 
 	document.body.appendChild(button);
-	solveSudoku();
+	main();
+}
+
+async function main() {
+	await solveSudoku();
+
+	setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/pinpoint/";
+    }, 5000);
 }
 
 async function waitForGrid() {

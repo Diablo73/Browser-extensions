@@ -19,7 +19,15 @@ function injectButton() {
 	button.onclick = solveSumBreak;
 
 	document.body.appendChild(button);
-	solveSumBreak();
+	main();
+}
+
+async function main() {
+	await solveSumBreak();
+
+	setTimeout(() => {
+        window.location.href = "https://www.linkedin.com/games/tango/";
+    }, 5000);
 }
 
 function sleep(ms) {
